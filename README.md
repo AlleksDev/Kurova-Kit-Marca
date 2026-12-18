@@ -1,6 +1,21 @@
 # Kurova · Estudio de marca
 
-El estudio separa cuatro identidades nuevas de cuatro campañas de la K original. La [landing de referencia](https://github.com/AlleksDev/Kurova-Landing/tree/ca1a1cf) conserva su identidad. Ninguna propuesta nueva está aprobada.
+El estudio separa cuatro identidades nuevas de ocho campañas de la K original. La [landing de referencia](https://github.com/AlleksDev/Kurova-Landing/tree/ca1a1cf) conserva su identidad. Agarre es la campaña elegida.
+
+## Fusión
+
+La raíz y las rutas desconocidas abren Agarre. «Propuestas anteriores» despliega Fusión, Originales e Identidades. Los enlaces directos conservan cada alternativa. «Volver a Agarre» cierra el archivo y recupera la campaña elegida. Combina las bandas de Impulso y el disco de Kurova en cuatro campañas. Usa **Comparar** para contrastar propuestas y **Ver ambos modos** para decidir entre luz y sombra. En ausencia de un modo explícito se respeta el tema del dispositivo.
+
+| Campaña | Enlace local de ejemplo | Uso sugerido |
+|---|---|---|
+| Torque | `/?ruta=torque&modo=oscuro` | Portada y última carga |
+| Montaje | `/?ruta=montaje&modo=claro` | Preparación de la barra |
+| Ráfaga | `/?ruta=r%C3%A1faga&modo=oscuro` | Resumen de progreso |
+| Agarre | `/?ruta=agarre&modo=claro` | Lanzamiento ilustrado |
+
+El arte de Fusión se dibuja en SVG en fusion.js, con la K original y los recursos del kit. La descarga individual sigue el modo activo. Cada ZIP de Fusión contiene las dos versiones de la tarjeta y los cuatro formatos sociales en PNG y SVG. Los colores de cada modo están en modos.json. Las campañas originales y las identidades conservan sus paletas propias. Origen también admite la portada en claro.
+
+**Referencias de diseño.** [Hevy](https://www.hevyapp.com/) muestra el registro junto a su propuesta de valor. En el kit, el enlace de portada lleva al simulador de series con datos ficticios. [Mafit](https://dribbble.com/shots/27209704-Mafit-Gym-Logo-Monoram-Logo-Sports-Fitness-Branding) lleva la firma al material de gimnasio. En Fusión la K y el nombre forman parte del grabado de la pesa. [Gymtoo](https://dribbble.com/shots/27910554-Gymtoo-Gym-Fitness-Landing-Page) usa titulares grandes en la portada. Aquí reservamos espacio para que la imagen y el texto no se invadan en vertical. Las imágenes de esas referencias no forman parte del kit.
 
 ## Identidades
 

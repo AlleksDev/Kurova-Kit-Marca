@@ -81,7 +81,7 @@ const identities = [
   },
 ];
 export function brand(i) {
-  const id = Math.max(0, i - 3),
+  const id = i >= 8 ? 0 : i >= 8 ? 0 : Math.max(0, i - 3),
     data = identities[id];
   const [ink, key, second, mid, paper] = Object.values(data.colors);
   const shape = (color = key) =>

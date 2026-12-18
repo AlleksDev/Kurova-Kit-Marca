@@ -6,10 +6,11 @@
     <title>Kurova — Estudio de marca</title>
     <meta
       name="description"
-      content="Manual interactivo de Kurova. Compara cuatro identidades y cuatro campañas y crea material para el gimnasio y redes sociales."
+      content="Manual interactivo de Kurova. Explora Agarre, compara las propuestas anteriores y crea material para el gimnasio y redes sociales."
     />
     <link rel="icon" href="/marca.svg" />
     <link rel="stylesheet" href="/style.css" />
+    <link rel="preload" href="/barlow.woff2" as="font" crossorigin />
     <link rel="preload" href="/manrope.woff2" as="font" crossorigin />
   </head>
   <body>
@@ -24,7 +25,7 @@
       </div>
       <nav aria-label="Secciones del kit">
         <small>Explorar</small>
-        <a href="#inicio"><i data-lucide="layout-grid"></i>Propuestas</a>
+        <a href="#inicio"><i data-lucide="layout-grid"></i>Portada</a>
         <a href="#criterio"
           ><i data-lucide="messages-square"></i>Estrategia y voz</a
         >
@@ -51,25 +52,44 @@
       </button>
       <div class="crumb">
         <a href="#inicio">Kurova</a><span>/</span
-        ><strong id="place">Propuestas</strong>
+        ><strong id="place">Portada</strong>
       </div>
-      <button id="compare"><i data-lucide="columns-2"></i>Comparar</button
-      ><button class="primary" id="pack">
+      <button id="theme" aria-label="Modo oscuro" aria-pressed="false">
+        <i data-lucide="moon"></i><i data-lucide="sun"></i
+        ><span>Oscuro</span></button
+      ><button id="compare"><i data-lucide="columns-2"></i>Comparar</button
+      ><button class="primary" id="pack" aria-label="Descargar kit ZIP">
         <i data-lucide="download"></i><span>Descargar kit</span><b>ZIP</b>
       </button>
     </header>
     <main id="inicio" tabindex="-1">
       <div class="heading">
-        <h1>Propuestas de marca</h1>
-        <div id="sets" role="group" aria-label="Colección">
-          <button>Identidades</button><button>Campañas</button>
-        </div>
+        <h1 id="coverName">Agarre</h1>
+        <button
+          id="archiveToggle"
+          aria-expanded="false"
+          aria-controls="archive"
+        >
+          <i data-lucide="history"></i><span>Propuestas anteriores</span
+          ><i data-lucide="chevron-down"></i>
+        </button>
       </div>
-      <div id="tabs" role="group" aria-label="Propuestas"></div>
-      <div class="board">
-        <div id="hero"></div>
+      <div id="archive" hidden>
+        <div id="sets" role="group" aria-label="Colección">
+          <button>Fusión</button><button>Originales</button
+          ><button>Identidades</button>
+        </div>
+        <div id="tabs" data-set="0" role="group" aria-label="Propuestas"></div>
+      </div>
+      <div class="board wide">
+        <div id="hero" role="img"></div>
         <div id="signature"></div>
         <a href="#color" id="strip" aria-label="Ver paleta completa"></a>
+      </div>
+      <div id="intro" hidden>
+        <p id="pitch"></p>
+        <button id="both"><i data-lucide="columns-2"></i>Ver ambos modos</button
+        ><a class="try" href="#producto">Probar una serie</a>
       </div>
       <section id="criterio">
         <div>
@@ -185,7 +205,7 @@
         <button id="print">Imprimir guía / PDF</button>
       </section>
     </main>
-    <dialog aria-label="Comparar direcciones">
+    <dialog id="compareDialog" aria-label="Comparar direcciones">
       <form method="dialog">
         <h2>Comparar</h2>
         <button aria-label="Cerrar comparación" autofocus>
@@ -193,6 +213,15 @@
         </button>
       </form>
       <div class="grid" id="pairs"></div>
+    </dialog>
+    <dialog id="modes" aria-labelledby="modeTitle">
+      <form method="dialog">
+        <h2 id="modeTitle"></h2>
+        <button aria-label="Cerrar vistas" autofocus>
+          <i data-lucide="x"></i>
+        </button>
+      </form>
+      <div class="grid" id="pairModes"></div>
     </dialog>
     <output role="status"></output>
     <script type="module" src="/main.js"></script>

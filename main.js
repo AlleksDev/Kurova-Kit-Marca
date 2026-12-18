@@ -1,3 +1,4 @@
+import { fusion } from "./fusion";
 import { routes } from "./routes";
 import { brand, svg } from "./identities";
 import { campaign } from "./art";
@@ -22,6 +23,10 @@ import {
   Sparkles,
   Smartphone,
   PanelsTopLeft,
+  Moon,
+  Sun,
+  History,
+  ChevronDown,
   FolderDown,
 } from "lucide";
 const $ = (id) => document.getElementById(id);
@@ -67,16 +72,39 @@ function contrast(c) {
 const escape = (s) =>
   s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 const list = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join("");
-function poster(i, w, h, lines = routes[i].slice(1, 3)) {
+const params = new URLSearchParams(location.search);
+let dark = params.has("modo")
+  ? params.get("modo") === "oscuro"
+  : matchMedia("(prefers-color-scheme: dark)").matches;
+function poster(i, w, h, lines = routes[i].slice(1, 3), night = dark) {
+  if (i >= 8) return fusion(i, w, h, lines, night);
   if (i >= 4) return campaign(i, w, h, lines);
+  const dayOrigin = i === 0 && !night;
   const tall = h > w * 0.88,
     H = (h / w) * 1200,
     light = i === 2,
-    fg = light || i === 1 ? black : white,
-    accent = i === 0 || i === 3 ? "#477EFF" : i === 1 ? white : "#2254de";
+    fg = dayOrigin || light || i === 1 ? black : white,
+    accent = dayOrigin
+      ? "#184CDD"
+      : i === 0 || i === 3
+        ? "#477EFF"
+        : i === 1
+          ? white
+          : "#2254de";
   let art = "";
   if (!i)
     art = `<image href="/kurova${tall ? "-mobile" : ""}.webp" width="1200" height="${H}" preserveAspectRatio="xMidYMin slice"/><rect width="${tall ? 0 : 550}" height="${H}" fill="#040609" opacity=".2"/>`;
+  if (dayOrigin && !tall)
+    art +=
+      '<path fill="#f5f5f2" d="M0 0H600L' +
+      (600 - H * 0.26) +
+      " " +
+      H +
+      'H0Z"/><path fill="#316AFF" d="M610 0h18l-' +
+      H * 0.26 +
+      " " +
+      H +
+      'h-18Z"/>';
   if (i === 1)
     art = list(
       7,
@@ -104,8 +132,8 @@ function poster(i, w, h, lines = routes[i].slice(1, 3)) {
   return svg(
     1200,
     H,
-    `<g font-family="Manrope"><rect width="1200" height="${H}" fill="${[black, blue, white, black][i]}"/><g transform="${tall && i ? "translate(-330 0) scale(1.24)" : ""}">${art}</g>
-${tall ? `<rect y="${H * 0.46}" width="1200" height="${H * 0.54}" fill="${[black, blue, white, black][i]}"/>` : i === 1 || i === 2 ? `<path d="M0 0H690L550 ${H}H0Z" fill="${light ? white : blue}"/>` : ""}
+    `<g font-family="Manrope"><rect width="1200" height="${H}" fill="${[dayOrigin ? "#f5f5f2" : black, blue, white, black][i]}"/><g transform="${tall && i ? "translate(-330 0) scale(1.24)" : ""}">${art}</g>
+${tall ? `<rect y="${H * 0.46}" width="1200" height="${H * 0.54}" fill="${[dayOrigin ? "#f5f5f2" : black, blue, white, black][i]}"/>` : i === 1 || i === 2 ? `<path d="M0 0H690L550 ${H}H0Z" fill="${light ? white : blue}"/>` : ""}
 <g transform="translate(65 ${tall ? H * 0.49 : 44}) scale(${tall ? 1.4 : 0.86})">${mark(fg, i === 1 ? black : blue).replace("<svg ", '<svg width="215" height="48" ')}</g>
 ${lines.map((s, j) => `<text x="62" y="${y + j * sz * 0.96}" fill="${j ? accent : fg}" style="font:italic 800 ${sz}px Barlow">${escape(s.toUpperCase())}</text>`).join("")}
 </g>`,
@@ -148,8 +176,8 @@ function identity(i) {
   $("fontname").textContent = b.label;
   $("spec").style.font = b.style + " clamp(38px,4vw,68px)/1.12 " + b.font;
   $("stamp").innerHTML = b.app;
-  $("signature").innerHTML = b.mark();
-  $("signature").style.background = b.ink;
+  $("signature").innerHTML = dark ? b.mark() : b.mark(b.ink, b.key);
+  $("signature").style.background = dark ? b.ink : b.paper;
   $("strip").innerHTML = Object.values(palette)
     .map((c) => `<span style="background:${c}"></span>`)
     .join("");
@@ -193,8 +221,13 @@ function identity(i) {
         }),
     );
 }
-function pass(i) {
+function pass(i, night = dark) {
+  if (i >= 8)
+    return fusion(i, 840, 470, ["Press de banca", "60 kg × 8"], night);
   if (i >= 4) return campaign(i, 840, 470, ["Fuerza 01", "Tren superior"]);
+  if (i === 0)
+    return poster(i, 840, 470, ["Fuerza 01", "Tren superior"], night);
+
   const tone = i === 1 || i === 2 ? black : white;
   return svg(
     840,
@@ -208,7 +241,25 @@ ${list(46, (j) => `<rect x="${40 + j * 6}" y="370" width="${1 + ((j * j) % 5)}" 
 }
 const media = matchMedia("(max-width:700px)");
 function hero() {
-  $("hero").innerHTML = poster(index, 1200, media.matches ? 1430 : 532);
+  const fresh = index >= 8;
+  document.querySelector(".board").classList.toggle("wide", fresh);
+  $("intro").hidden = !fresh;
+  $("hero").setAttribute(
+    "aria-label",
+    routes[index].slice(0, 3).join(" ") + ". " + routes[index][4],
+  );
+  $("hero").innerHTML = poster(
+    index,
+    1200,
+    media.matches ? 1430 : fresh ? 550 : 532,
+  );
+  if (fresh)
+    $("pitch").textContent = [
+      "Kurova recuerda la carga de tu última serie, incluso sin conexión.",
+      "Prepara tu rutina en Kurova y registra el peso de cada serie.",
+      "Compara tus repeticiones con la sesión anterior en Kurova.",
+      "Registra tu última serie en Kurova antes de salir del gimnasio.",
+    ][index - 8];
 }
 media.onchange = hero;
 function preview() {
@@ -227,8 +278,10 @@ $("reset").onclick = reset;
 let reps = 2;
 function mock() {
   const b = brand(index);
+  const surface = dark ? b.ink : b.paper,
+    text = dark ? b.paper : b.ink;
   $("mock").innerHTML =
-    `<div class="phone" style="background:${b.ink};color:${b.paper}">${b.mark()}<h3 style="font:${b.style} 26px ${b.font}">Press de banca</h3>Hoy · 3 series${list(3, (j) => `<div><span>0${j + 1}</span><strong>60 kg × 8</strong>${j < reps ? "✓ Lista" : "Pendiente"}</div>`)}<button id="simulate" style="border:none;background:${b.key};color:${contrast(b.key)[0]}">${reps === 3 ? "Guardada · Reiniciar" : "Registrar serie"}</button></div>`;
+    `<div class="phone" style="background:${surface};color:${text}">${b.mark(text, dark ? b.key : b.ink)}${index >= 8 ? '<div class="session">' + poster(index, 1200, 532, ["Press de banca", "3 series"]) + "</div>" : '<h3 style="font:' + b.style + " 26px " + b.font + '">Press de banca</h3>'}<p class="previous">Última sesión · 60 kg × 8</p>${list(3, (j) => `<div><span>0${j + 1}</span><strong>60 kg × 8</strong>${j < reps ? "✓ Lista" : "Pendiente"}</div>`)}<button id="simulate" style="border:none;background:${b.key};color:${contrast(b.key)[0]}">${reps === 3 ? "Guardada · Reiniciar" : "Registrar serie"}</button></div>`;
   $("simulate").onclick = () => {
     $("record").click();
     $("simulate").focus({ preventScroll: true });
@@ -253,25 +306,82 @@ createIcons({
     Sparkles,
     Smartphone,
     PanelsTopLeft,
+    Moon,
+    Sun,
+
+    History,
+    ChevronDown,
     FolderDown,
   },
 });
-const groups = [$("sets").firstElementChild, $("sets").lastElementChild];
-const last = [4, 0];
+const winner = routes.findIndex(([name]) => name === "Agarre");
+const archive = $("archive");
+const toggle = $("archiveToggle");
+function openArchive(open) {
+  archive.hidden = !open;
+  toggle.setAttribute("aria-expanded", String(open));
+}
+toggle.onclick = () => {
+  if (archive.hidden) openArchive(true);
+  else {
+    if (index !== winner) select(winner);
+    openArchive(false);
+  }
+};
+const groups = [...$("sets").children];
+const offsets = [8, 0, 4],
+  last = [winner, 0, 4];
+const collection = (i) => Math.floor(i / 4) * 4;
 groups.forEach((el, k) => (el.onclick = () => select(last[k])));
 const drafts = new Map();
+function thumbnail(j) {
+  const disk = (x, y, c) =>
+    '<g transform="translate(' +
+    x +
+    " " +
+    y +
+    ') rotate(25) scale(.77 1)"><circle r="18" fill="' +
+    c +
+    '" stroke="#101115"/><circle r="14" fill="none" stroke="#fff"/><circle r="4.5" fill="#101115" stroke="#fff"/></g>';
+  return svg(
+    48,
+    48,
+    [
+      disk(26, 25, "#101115") + disk(22, 23, blue),
+      '<path d="M-2 44L12 0H48V48H0Z" fill="#316aff"/>' +
+        disk(35, 20, "#797e8d") +
+        disk(24, 24, blue) +
+        disk(13, 28, black),
+      list(
+        6,
+        (k) =>
+          '<ellipse cx="' +
+          k * 5 +
+          '" cy="24" rx="14" ry="16" fill="none" stroke="currentColor"/>',
+      ) + disk(32, 24, blue),
+      '<circle cx="24" cy="24" r="21" fill="#316aff"/><circle cx="24" cy="24" r="18" stroke="#fff" fill="#101115"/><path fill="#fff" d="M17 13h4l-6 22h-4zM24 13h4l-6 22h-4zM31 13h4l-6 22h-4z"/>' +
+        '<g transform="translate(21 22) scale(.55)">' +
+        disk(23, 22, blue) +
+        "</g>",
+    ][j],
+  );
+}
 function switcher(i) {
-  const active = Number(i < 4);
+  const active = offsets.indexOf(collection(i));
   last[active] = i;
   groups.forEach((el, k) => el.setAttribute("aria-pressed", active === k));
-  const offset = active ? 0 : 4;
-  if ($("tabs").dataset.set !== String(active)) {
+  const offset = offsets[active];
+  $("sets").firstElementChild.title = "Campañas de Impulso y Discos";
+  if (
+    !$("tabs").childElementCount ||
+    $("tabs").dataset.set !== String(active)
+  ) {
     $("tabs").dataset.set = active;
     $("tabs").innerHTML = routes
       .slice(offset, offset + 4)
       .map(([name, , , tag], j) => {
         const b = brand(offset + j);
-        return `<button><span class="tile">${b.app}</span><span>${name}<em>${tag}</em></span></button>`;
+        return `<button><span class="tile" aria-hidden="true">${offset === 8 ? thumbnail(j) : b.app}</span><span>${name}<em>${tag}</em></span></button>`;
       })
       .join("");
   }
@@ -282,15 +392,26 @@ function switcher(i) {
       el.onclick = () => select(offset + j);
     });
 }
-function select(i) {
+function applyTheme() {
+  document.documentElement.dataset.mode = dark ? "oscuro" : "claro";
+  $("theme").setAttribute("aria-pressed", dark);
+  $("theme").querySelector("span").textContent = dark ? "Oscuro" : "Claro";
+}
+function select(i, keep = false) {
   if ($("tabs").children.length)
     drafts.set(index, [$("one").value, $("two").value]);
   index = i;
-  reps = 2;
+  if (i !== winner) openArchive(true);
+  $("coverName").textContent = routes[i][0];
+  toggle.querySelector("span").textContent =
+    i === winner ? "Propuestas anteriores" : "Volver a Agarre";
+  if (!keep) reps = 2;
+  applyTheme();
   switcher(i);
   identity(i);
   const url = new URL(location.href);
   url.searchParams.set("ruta", routes[i][0].toLowerCase());
+  url.searchParams.set("modo", dark ? "oscuro" : "claro");
   history.replaceState(null, "", url);
 
   const [name, a, b, , story, voice, use] = routes[i];
@@ -302,6 +423,7 @@ function select(i) {
     spec: a + " " + b,
     contents:
       name +
+      (i >= 8 ? " · Incluye las piezas en modo claro y oscuro" : "") +
       " · Firmas vectoriales, símbolo, icono de app, seis pictogramas, paleta CSS y JSON, fuentes con licencias, guía de uso y cuatro diseños sociales. Incluye tu texto actual.",
   }))
     $(key).textContent = val;
@@ -313,7 +435,10 @@ function select(i) {
     [$("one").value, $("two").value] = drafts.get(i);
     preview();
   }
-  document.fonts.load(brand(i).style + " 100px " + brand(i).font).then(() => {
+  Promise.all([
+    document.fonts.load("800 20px Manrope"),
+    document.fonts.load(brand(i).style + " 100px " + brand(i).font),
+  ]).then(() => {
     if (index === i) {
       hero();
       preview();
@@ -325,14 +450,45 @@ const current = routes.findIndex(
   (r) =>
     r[0].toLowerCase() === new URLSearchParams(location.search).get("ruta"),
 );
-select(current < 0 ? 4 : current);
+select(current < 0 ? winner : current);
+$("theme").onclick = () => {
+  dark = !dark;
+  $("tabs").removeAttribute("data-set");
+  select(index, true);
+};
+
 $("print").onclick = () => window.print();
-const dialog = document.querySelector("dialog");
+const dialog = $("compareDialog");
+$("both").onclick = () => {
+  $("modeTitle").textContent = routes[index][0];
+  $("pairModes").innerHTML = [false, true]
+    .map(
+      (night) =>
+        '<div class="sample">' +
+        poster(index, 1200, 630, undefined, night) +
+        '<button aria-pressed="' +
+        (dark === night) +
+        '">' +
+        (night ? "Oscuro" : "Claro") +
+        "</button></div>",
+    )
+    .join("");
+  $("pairModes")
+    .querySelectorAll("button")
+    .forEach(
+      (btn, j) =>
+        (btn.onclick = () => {
+          $("modes").close();
+          if (dark !== Boolean(j)) $("theme").click();
+        }),
+    );
+  $("modes").showModal();
+};
 $("compare").onclick = () => {
   $("pairs").innerHTML = list(
     2,
     (j) =>
-      `<div><select aria-label="Propuesta ${j + 1}">${routes.map(([name], i) => `<option value="${i}" ${i === ((index + j) % 4) + 4 * Number(index >= 4) ? "selected" : ""}>${name}</option>`).join("")}</select><div class="sample"></div><small></small><p></p><button>Ver propuesta</button></div>`,
+      `<div><select aria-label="Propuesta ${j + 1}">${routes.map(([name], i) => `<option value="${i}" ${i === ((index + j) % 4) + collection(index) ? "selected" : ""}>${name}</option>`).join("")}</select><div class="sample"></div><small></small><p></p><button>Ver propuesta</button></div>`,
   );
   $("pairs")
     .querySelectorAll("select")
@@ -475,6 +631,8 @@ async function raster(s, w, h) {
 }
 async function download(all) {
   const i = index,
+    night = dark,
+    format = $("format").value,
     b = brand(i),
     { colors: palette, variants } = b,
     font = b.font;
@@ -491,10 +649,16 @@ async function download(all) {
     notify("Preparando archivos…");
     await document.fonts.load(b.style + " 100px " + font);
     if (!all) {
-      const [w, h] = $("format").value.split(",").map(Number);
+      const [w, h] = format.split(",").map(Number);
       save(
-        await raster(await embed(poster(i, w, h, lines), b), w, h),
-        name + "-" + w + "x" + h + ".png",
+        await raster(await embed(poster(i, w, h, lines, night), b), w, h),
+        name +
+          (i >= 8 ? (night ? "-oscuro" : "-claro") : "") +
+          "-" +
+          w +
+          "x" +
+          h +
+          ".png",
       );
       notify("PNG preparado");
       return;
@@ -504,7 +668,7 @@ async function download(all) {
     for (const f of [
       font + ".woff2",
       "manrope.woff2",
-      (i < 4 ? "Barlow" : font) + "-LICENSE.txt",
+      (font === "barlow" ? "Barlow" : font) + "-LICENSE.txt",
       "Manrope-LICENSE.txt",
       "Lucide-LICENSE.txt",
     ])
@@ -514,8 +678,14 @@ async function download(all) {
       (s, j) => (files["iconos/" + labels[j] + ".svg"] = strToU8(s)),
     );
     files["app.png"] = await raster(b.app, 1024, 1024);
-    files["tarjeta.svg"] = strToU8(await embed(pass(i), b));
-    files["tarjeta.png"] = await raster(await embed(pass(i), b), 1680, 940);
+    if (i < 8) {
+      files["tarjeta.svg"] = strToU8(await embed(pass(i, night), b));
+      files["tarjeta.png"] = await raster(
+        await embed(pass(i, night), b),
+        1680,
+        940,
+      );
+    }
     files["guia.txt"] = strToU8(
       [
         ...routes[i],
@@ -523,6 +693,17 @@ async function download(all) {
         "Ilustración y símbolo de Kurova. Pictogramas de Lucide. Ver licencias adjuntas.",
       ].join("\n\n"),
     );
+    if (i >= 8)
+      files["modos.json"] = strToU8(
+        JSON.stringify(
+          {
+            claro: { fondo: "#F5F5F2", texto: "#101115", enfasis: "#184CDD" },
+            oscuro: { fondo: "#101115", texto: "#F5F5F2", enfasis: "#7198FF" },
+          },
+          null,
+          2,
+        ),
+      );
     files["tokens.json"] = strToU8(JSON.stringify(palette, null, 2));
     files["tokens.css"] = strToU8(
       ":root{" +
@@ -531,14 +712,26 @@ async function download(all) {
           .join("") +
         "}",
     );
-    for (const o of $("format").options) {
-      const [w, h] = o.value.split(",").map(Number),
-        s = await embed(poster(i, w, h, lines), b),
-        file = "redes/" + w + "x" + h;
-      files[file + ".svg"] = strToU8(s);
-      files[file + ".png"] = await raster(s, w, h);
+    let completed = 0;
+    for (const mode of i >= 8 ? [false, true] : [night]) {
+      const dir = i >= 8 ? (mode ? "oscuro/" : "claro/") : "";
+      if (i >= 8) {
+        const card = await embed(pass(i, mode), b);
+        files[dir + "tarjeta.svg"] = strToU8(card);
+        files[dir + "tarjeta.png"] = await raster(card, 1680, 940);
+      }
+      for (const o of $("format").options) {
+        const [w, h] = o.value.split(",").map(Number),
+          s = await embed(poster(i, w, h, lines, mode), b),
+          file = dir + "redes/" + w + "x" + h;
+        files[file + ".svg"] = strToU8(s);
+        files[file + ".png"] = await raster(s, w, h);
+        notify(
+          "Preparando diseños · " + ++completed + " de " + (i >= 8 ? 8 : 4),
+        );
+      }
     }
-    save(zipSync(files, { level: 1 }), name + ".zip");
+    save(zipSync(files, { level: 0 }), name + ".zip");
   } catch (e) {
     console.error(e);
     notify("Fallo de descarga. Revisa tu conexión y vuelve a intentar.");
