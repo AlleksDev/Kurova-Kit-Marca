@@ -1,5 +1,6 @@
 import { routes } from "./routes";
-import word from "./word";
+import { brand, svg } from "./identities";
+import { campaign } from "./art";
 import {
   createIcons,
   Download,
@@ -11,6 +12,17 @@ import {
   CalendarDays,
   Weight,
   ShieldCheck,
+  Menu,
+  X,
+  LayoutGrid,
+  MessagesSquare,
+  Shapes,
+  Palette,
+  Type,
+  Sparkles,
+  Smartphone,
+  PanelsTopLeft,
+  FolderDown,
 } from "lucide";
 const $ = (id) => document.getElementById(id);
 const icons = {
@@ -35,37 +47,7 @@ const labels = [
 const black = "#040609",
   white = "#FAFBFF",
   blue = "#316AFF";
-const palette = {
-  Tinta: black,
-  Kurova: blue,
-  Énfasis: "#477EFF",
-  Acero: "#C5CCDB",
-  Hielo: white,
-};
-const svg = (w, h, body) =>
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' +
-  w +
-  " " +
-  h +
-  '">' +
-  body +
-  "</svg>";
-const path = "M11 2h13L13 42H0zm17 15L40 2h14L33 24l10 18H28L18 25z";
-function mark(color = white, accent = blue, stack = false) {
-  return svg(
-    stack ? 150 : 215,
-    stack ? 110 : 48,
-    `<path fill="${accent}" transform="translate(${stack ? 48 : 3} 2)" d="${path}"/><path fill="${color}" transform="translate(${stack ? 3 : 66} ${stack ? 58 : 2})" d="${word}"/>`,
-  );
-}
-const variants = [
-  ["Horizontal", black, mark()],
-  ["Positivo", white, mark(black)],
-  ["Vertical", blue, mark(black, black, true)],
-  ["Negativo", black, mark(white, white)],
-  ["Tinta", white, mark(black, black)],
-  ["Símbolo", white, svg(54, 44, `<path fill="${blue}" d="${path}"/>`)],
-];
+const { mark } = brand(0);
 function contrast(c) {
   const lum = (c) =>
     c
@@ -80,15 +62,13 @@ function contrast(c) {
         );
       }, 0);
   const v = lum(c) + 0.05;
-  if (c === blue) return ["#000000", v / 0.05];
-  return v / (lum(black) + 0.05) >= (lum(white) + 0.05) / v
-    ? [black, v / (lum(black) + 0.05)]
-    : [white, (lum(white) + 0.05) / v];
+  return v / 0.05 >= 1.05 / v ? ["#000000", v / 0.05] : ["#FFFFFF", 1.05 / v];
 }
 const escape = (s) =>
   s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 const list = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join("");
 function poster(i, w, h, lines = routes[i].slice(1, 3)) {
+  if (i >= 4) return campaign(i, w, h, lines);
   const tall = h > w * 0.88,
     H = (h / w) * 1200,
     light = i === 2,
@@ -128,7 +108,7 @@ function poster(i, w, h, lines = routes[i].slice(1, 3)) {
 ${tall ? `<rect y="${H * 0.46}" width="1200" height="${H * 0.54}" fill="${[black, blue, white, black][i]}"/>` : i === 1 || i === 2 ? `<path d="M0 0H690L550 ${H}H0Z" fill="${light ? white : blue}"/>` : ""}
 <g transform="translate(65 ${tall ? H * 0.49 : 44}) scale(${tall ? 1.4 : 0.86})">${mark(fg, i === 1 ? black : blue).replace("<svg ", '<svg width="215" height="48" ')}</g>
 ${lines.map((s, j) => `<text x="62" y="${y + j * sz * 0.96}" fill="${j ? accent : fg}" style="font:italic 800 ${sz}px Barlow">${escape(s.toUpperCase())}</text>`).join("")}
-<path stroke="${fg}" stroke-width="3" d="M66 ${H * 0.886}h48"/><text x="132" y="${H * 0.886 + 7}" fill="${fg}" font-size="${tall ? 28 : 17}" letter-spacing="3" font-weight="800">DIARIO DE ENTRENAMIENTO</text></g>`,
+</g>`,
   );
 }
 let index = 0,
@@ -146,22 +126,6 @@ function save(data, name) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 15000);
 }
-$("marks").innerHTML = variants
-  .map(
-    ([name, bg, s], j) =>
-      `<button style="background:${bg};color:${contrast(bg)[0]}" data-v="${j}">${s}<span>↓ ${name} · SVG</span></button>`,
-  )
-  .join("");
-$("marks").onclick = (e) => {
-  let b = e.target.closest("button");
-  if (b) {
-    let [name, , s] = variants[b.dataset.v];
-    save(s, name + ".svg");
-  }
-};
-$("scale").innerHTML = [16, 24, 32, 48, 72]
-  .map((w) => `<img width="${w}" alt="K de ${w} píxeles" src="/marca.svg">`)
-  .join("");
 $("icons").innerHTML = Object.keys(icons)
   .slice(3)
   .map(
@@ -171,32 +135,66 @@ $("icons").innerHTML = Object.keys(icons)
   .join("");
 const pictos = () =>
   [...$("icons").querySelectorAll("svg")].map((el) =>
-    el.outerHTML.replace("currentColor", black),
+    el.outerHTML.replace("currentColor", brand(index).ink),
   );
 $("icons")
   .querySelectorAll("button")
   .forEach((b, i) => (b.onclick = () => save(pictos()[i], labels[i] + ".svg")));
-$("swatches").innerHTML = Object.entries(palette)
-  .map(
-    ([name, c]) =>
-      `<button style="background:${c};color:${contrast(c)[0]}"><strong>${name}</strong>${c}<span>${contrast(c)[1].toFixed(2)} ∶ 1</span></button>`,
-  )
-  .join("");
-$("swatches")
-  .querySelectorAll("button")
-  .forEach(
-    (b, i) =>
-      (b.onclick = async () => {
-        const c = Object.values(palette)[i];
-        try {
-          await navigator.clipboard.writeText(c);
-          notify(c + " copiado");
-        } catch {
-          notify("Copia " + c);
-        }
-      }),
-  );
+function identity(i) {
+  const b = brand(i),
+    { colors: palette, variants } = b;
+  $("rule").textContent = b.note;
+  $("logoTitle").textContent = b.title;
+  $("fontname").textContent = b.label;
+  $("spec").style.font = b.style + " clamp(38px,4vw,68px)/1.12 " + b.font;
+  $("stamp").innerHTML = b.app;
+  $("signature").innerHTML = b.mark();
+  $("signature").style.background = b.ink;
+  $("strip").innerHTML = Object.values(palette)
+    .map((c) => `<span style="background:${c}"></span>`)
+    .join("");
+  $("marks").innerHTML = variants
+    .map(
+      ([name, bg, s], j) =>
+        `<button style="background:${bg};color:${contrast(bg)[0]}" data-v="${j}">${s}<span>↓ ${name} · SVG</span></button>`,
+    )
+    .join("");
+  $("marks").onclick = (e) => {
+    let b = e.target.closest("button");
+    if (b) {
+      let [name, , s] = variants[b.dataset.v];
+      save(s, name + ".svg");
+    }
+  };
+  $("scale").innerHTML = [16, 24, 32, 48, 72]
+    .map(
+      (w) =>
+        `<span role="img" style="width:${w}px" aria-label="Símbolo de ${w} píxeles">${b.symbol(b.ink)}</span>`,
+    )
+    .join("");
+  $("swatches").innerHTML = Object.entries(palette)
+    .map(
+      ([name, c]) =>
+        `<button style="background:${c};color:${contrast(c)[0]}"><strong>${name}</strong>${c}<span>${contrast(c)[1].toFixed(2)} ∶ 1</span></button>`,
+    )
+    .join("");
+  $("swatches")
+    .querySelectorAll("button")
+    .forEach(
+      (b, i) =>
+        (b.onclick = async () => {
+          const c = Object.values(palette)[i];
+          try {
+            await navigator.clipboard.writeText(c);
+            notify(c + " copiado");
+          } catch {
+            notify("Copia " + c);
+          }
+        }),
+    );
+}
 function pass(i) {
+  if (i >= 4) return campaign(i, 840, 470, ["Fuerza 01", "Tren superior"]);
   const tone = i === 1 || i === 2 ? black : white;
   return svg(
     840,
@@ -228,8 +226,13 @@ for (const id of ["one", "two", "format"]) $(id).oninput = preview;
 $("reset").onclick = reset;
 let reps = 2;
 function mock() {
+  const b = brand(index);
   $("mock").innerHTML =
-    `<div class="phone" style="background:${index === 2 ? white : black};color:${index === 2 ? black : white}">${mark(index === 2 ? black : white)}<h3>Press de banca</h3>Hoy · 3 series${list(3, (j) => `<div><span>0${j + 1}</span><strong>60 kg × 8</strong>${j < reps ? "✓ Lista" : "Pendiente"}</div>`)}<b>${reps === 3 ? "Sesión guardada" : "Registrar serie"}</b></div>`;
+    `<div class="phone" style="background:${b.ink};color:${b.paper}">${b.mark()}<h3 style="font:${b.style} 26px ${b.font}">Press de banca</h3>Hoy · 3 series${list(3, (j) => `<div><span>0${j + 1}</span><strong>60 kg × 8</strong>${j < reps ? "✓ Lista" : "Pendiente"}</div>`)}<button id="simulate" style="border:none;background:${b.key};color:${contrast(b.key)[0]}">${reps === 3 ? "Guardada · Reiniciar" : "Registrar serie"}</button></div>`;
+  $("simulate").onclick = () => {
+    $("record").click();
+    $("simulate").focus({ preventScroll: true });
+  };
   $("record").textContent =
     reps === 3 ? "Reiniciar ejemplo" : "Simular una serie";
 }
@@ -237,24 +240,59 @@ $("record").onclick = () => {
   reps = reps === 3 ? 2 : 3;
   mock();
 };
-$("tabs").innerHTML = routes
-  .map(
-    ([name, , , tag], i) =>
-      `<button><b>0${i + 1}</b><span>${name}<em>${tag}</em></span><i data-lucide="check"></i></button>`,
-  )
-  .join("");
-createIcons({ icons });
+createIcons({
+  icons: {
+    ...icons,
+    Menu,
+    X,
+    LayoutGrid,
+    MessagesSquare,
+    Shapes,
+    Palette,
+    Type,
+    Sparkles,
+    Smartphone,
+    PanelsTopLeft,
+    FolderDown,
+  },
+});
+const groups = [$("sets").firstElementChild, $("sets").lastElementChild];
+const last = [4, 0];
+groups.forEach((el, k) => (el.onclick = () => select(last[k])));
+const drafts = new Map();
+function switcher(i) {
+  const active = Number(i < 4);
+  last[active] = i;
+  groups.forEach((el, k) => el.setAttribute("aria-pressed", active === k));
+  const offset = active ? 0 : 4;
+  if ($("tabs").dataset.set !== String(active)) {
+    $("tabs").dataset.set = active;
+    $("tabs").innerHTML = routes
+      .slice(offset, offset + 4)
+      .map(([name, , , tag], j) => {
+        const b = brand(offset + j);
+        return `<button><span class="tile">${b.app}</span><span>${name}<em>${tag}</em></span></button>`;
+      })
+      .join("");
+  }
+  $("tabs")
+    .querySelectorAll("button")
+    .forEach((el, j) => {
+      el.setAttribute("aria-pressed", i === offset + j);
+      el.onclick = () => select(offset + j);
+    });
+}
 function select(i) {
+  if ($("tabs").children.length)
+    drafts.set(index, [$("one").value, $("two").value]);
   index = i;
+  reps = 2;
+  switcher(i);
+  identity(i);
   const url = new URL(location.href);
   url.searchParams.set("ruta", routes[i][0].toLowerCase());
   history.replaceState(null, "", url);
-  $("tabs")
-    .querySelectorAll("button")
-    .forEach((b, j) => {
-      b.setAttribute("aria-pressed", i === j);
-      b.querySelector("svg").style.visibility = i === j ? "visible" : "hidden";
-    });
+
   const [name, a, b, , story, voice, use] = routes[i];
   for (const [key, val] of Object.entries({
     name,
@@ -271,38 +309,57 @@ function select(i) {
   hero();
   reset();
   mock();
+  if (drafts.has(i)) {
+    [$("one").value, $("two").value] = drafts.get(i);
+    preview();
+  }
+  document.fonts.load(brand(i).style + " 100px " + brand(i).font).then(() => {
+    if (index === i) {
+      hero();
+      preview();
+      $("pass").innerHTML = pass(i);
+    }
+  });
 }
-$("tabs")
-  .querySelectorAll("button")
-  .forEach((b, i) => (b.onclick = () => select(i)));
-select(
-  Math.max(
-    0,
-    routes.findIndex(
-      (r) =>
-        r[0].toLowerCase() === new URLSearchParams(location.search).get("ruta"),
-    ),
-  ),
+const current = routes.findIndex(
+  (r) =>
+    r[0].toLowerCase() === new URLSearchParams(location.search).get("ruta"),
 );
+select(current < 0 ? 4 : current);
 $("print").onclick = () => window.print();
 const dialog = document.querySelector("dialog");
 $("compare").onclick = () => {
   $("pairs").innerHTML = list(
     2,
     (j) =>
-      `<div><select aria-label="Propuesta ${j + 1}">${routes.map(([name], i) => `<option value="${i}" ${i === (index + j) % 4 ? "selected" : ""}>${name}</option>`).join("")}</select><div class="sample"></div><p></p><button>Ver propuesta</button></div>`,
+      `<div><select aria-label="Propuesta ${j + 1}">${routes.map(([name], i) => `<option value="${i}" ${i === ((index + j) % 4) + 4 * Number(index >= 4) ? "selected" : ""}>${name}</option>`).join("")}</select><div class="sample"></div><small></small><p></p><button>Ver propuesta</button></div>`,
   );
   $("pairs")
     .querySelectorAll("select")
     .forEach((s) => {
       s.onchange = () => {
         let i = Number(s.value);
-        s.nextElementSibling.innerHTML = poster(i, 1200, 630);
+        const b = brand(i);
+        const update = () => {
+          if (+s.value === i)
+            s.nextElementSibling.innerHTML =
+              poster(i, 1200, 630) +
+              '<div class="chips">' +
+              Object.values(b.colors)
+                .map((c) => '<span style="background:' + c + '"></span>')
+                .join("") +
+              "</div>";
+        };
+        update();
+        document.fonts.load(b.style + " 100px " + b.font).then(update);
+        s.parentNode.querySelector("small").textContent = b.label;
         s.parentNode.querySelector("p").textContent =
           routes[i][6] + " Riesgo: " + routes[i][7];
         s.parentNode.querySelector("button").onclick = () => {
-          select(i);
           dialog.close();
+          select(i);
+          location.hash = "inicio";
+          $("inicio").focus();
           window.scrollTo(0, 0);
         };
       };
@@ -310,6 +367,65 @@ $("compare").onclick = () => {
     });
   dialog.showModal();
 };
+const links = [...document.querySelectorAll("nav a")];
+const narrow = matchMedia("(max-width:950px)");
+function drawer(open) {
+  $("rail").classList.toggle("open", open);
+  $("menu").setAttribute("aria-expanded", open);
+  $("shade").hidden = !open;
+  $("rail").inert = narrow.matches && !open;
+  document.querySelector("main").inert = open;
+  document.querySelector("header").inert = open;
+  document.body.classList.toggle("locked", open);
+  if (open) $("hide").focus();
+}
+$("menu").onclick = () => drawer(true);
+$("shade").onclick = $("hide").onclick = () => {
+  drawer(false);
+  $("menu").focus();
+};
+document.addEventListener("keydown", (e) => {
+  if ($("shade").hidden) return;
+  if (e.key === "Escape") $("hide").click();
+  if (e.key === "Tab") {
+    const end = e.shiftKey ? $("hide") : links.at(-1);
+    if (document.activeElement === end) {
+      e.preventDefault();
+      (e.shiftKey ? links.at(-1) : $("hide")).focus();
+    }
+  }
+});
+links.forEach(
+  (link) =>
+    (link.onclick = () => {
+      if (narrow.matches) {
+        drawer(false);
+        const part = document.querySelector(link.hash);
+        part.tabIndex = -1;
+        part.focus({ preventScroll: true });
+      }
+    }),
+);
+function locationLabel() {
+  const active =
+    window.innerHeight + scrollY >= document.documentElement.scrollHeight - 2
+      ? links.at(-1)
+      : links
+          .filter(
+            (a) =>
+              document.querySelector(a.hash).getBoundingClientRect().top < 108,
+          )
+          .at(-1) || links[0];
+  if (active.hasAttribute("aria-current")) return;
+  links.forEach((a) => a.removeAttribute("aria-current"));
+  active.setAttribute("aria-current", "location");
+  $("place").textContent = active.textContent;
+}
+narrow.onchange = () => drawer(false);
+drawer(false);
+addEventListener("scroll", locationLabel, { passive: true });
+addEventListener("resize", locationLabel);
+locationLabel();
 const bytes = async (name) => {
   const res = await fetch("/" + name);
   if (!res.ok) throw Error(name);
@@ -328,13 +444,13 @@ async function uri(name, type) {
     });
   return cache[name];
 }
-async function embed(s) {
+async function embed(s, { font, style }) {
   for (const name of ["kurova.webp", "kurova-mobile.webp"])
     if (s.includes("/" + name))
       s = s.replace("/" + name, await uri(name, "image/webp"));
   return s.replace(
     /^(<svg[^>]+>)/,
-    `$1<style>@font-face{font-family:Barlow;font-weight:800;font-style:italic;src:url(${await uri("barlow.woff2", "font/woff2")})}@font-face{font-family:Manrope;font-weight:200 800;src:url(${await uri("manrope.woff2", "font/woff2")})}</style>`,
+    `$1<style>@font-face{font-family:${font};font-weight:${style.split(" ").at(-1)};font-style:${font === "barlow" ? "italic" : "normal"};src:url(${await uri(font + ".woff2", "font/woff2")})}@font-face{font-family:Manrope;font-weight:200 800;src:url(${await uri("manrope.woff2", "font/woff2")})}</style>`,
   );
 }
 async function raster(s, w, h) {
@@ -359,51 +475,51 @@ async function raster(s, w, h) {
 }
 async function download(all) {
   const i = index,
-    lines = [$("one").value, $("two").value],
+    b = brand(i),
+    { colors: palette, variants } = b,
+    font = b.font;
+  const iconFiles = pictos();
+  const guide = [
+    $("logos").querySelector("p").textContent,
+    $("tipo").innerText,
+  ];
+  const lines = [$("one").value, $("two").value],
     name = "Kurova-" + routes[i][0],
     buttons = ["png", "pack", "down"].map($);
   buttons.forEach((b) => (b.disabled = true));
   try {
     notify("Preparando archivos…");
+    await document.fonts.load(b.style + " 100px " + font);
     if (!all) {
       const [w, h] = $("format").value.split(",").map(Number);
       save(
-        await raster(await embed(poster(i, w, h, lines)), w, h),
+        await raster(await embed(poster(i, w, h, lines), b), w, h),
         name + "-" + w + "x" + h + ".png",
       );
+      notify("PNG preparado");
       return;
     }
     const { zipSync, strToU8 } = await import("fflate");
-    const files = {};
+    const files = { "marca.svg": strToU8(b.symbol()) };
     for (const f of [
-      "marca.svg",
-      "barlow.woff2",
+      font + ".woff2",
       "manrope.woff2",
-      "Barlow-LICENSE.txt",
+      (i < 4 ? "Barlow" : font) + "-LICENSE.txt",
       "Manrope-LICENSE.txt",
       "Lucide-LICENSE.txt",
     ])
       files[f] = await bytes(f);
     for (const [n, , s] of variants) files["logos/" + n + ".svg"] = strToU8(s);
-    pictos().forEach(
+    iconFiles.forEach(
       (s, j) => (files["iconos/" + labels[j] + ".svg"] = strToU8(s)),
     );
-    files["app.png"] = await raster(
-      svg(
-        100,
-        100,
-        `<rect width="100" height="100" fill="${black}"/><path transform="translate(23 28)" fill="${blue}" d="${path}"/>`,
-      ),
-      1024,
-      1024,
-    );
-    files["tarjeta.svg"] = strToU8(await embed(pass(i)));
-    files["tarjeta.png"] = await raster(await embed(pass(i)), 1680, 940);
+    files["app.png"] = await raster(b.app, 1024, 1024);
+    files["tarjeta.svg"] = strToU8(await embed(pass(i), b));
+    files["tarjeta.png"] = await raster(await embed(pass(i), b), 1680, 940);
     files["guia.txt"] = strToU8(
       [
         ...routes[i],
-        $("logos").querySelector("p").textContent,
-        $("tipo").innerText,
+        ...guide,
         "Ilustración y símbolo de Kurova. Pictogramas de Lucide. Ver licencias adjuntas.",
       ].join("\n\n"),
     );
@@ -417,7 +533,7 @@ async function download(all) {
     );
     for (const o of $("format").options) {
       const [w, h] = o.value.split(",").map(Number),
-        s = await embed(poster(i, w, h, lines)),
+        s = await embed(poster(i, w, h, lines), b),
         file = "redes/" + w + "x" + h;
       files[file + ".svg"] = strToU8(s);
       files[file + ".png"] = await raster(s, w, h);

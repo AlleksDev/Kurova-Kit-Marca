@@ -6,47 +6,71 @@
     <title>Kurova — Estudio de marca</title>
     <meta
       name="description"
-      content="Manual interactivo de Kurova. Compara cuatro direcciones de marca y crea material para el gimnasio y redes sociales."
+      content="Manual interactivo de Kurova. Compara cuatro identidades y cuatro campañas y crea material para el gimnasio y redes sociales."
     />
     <link rel="icon" href="/marca.svg" />
     <link rel="stylesheet" href="/style.css" />
-    <link rel="preload" href="/barlow.woff2" as="font" crossorigin />
     <link rel="preload" href="/manrope.woff2" as="font" crossorigin />
-    <link
-      rel="preload"
-      as="image"
-      href="/kurova.webp"
-      media="(min-width:701px)"
-    />
-    <link
-      rel="preload"
-      as="image"
-      href="/kurova-mobile.webp"
-      media="(max-width:700px)"
-    />
   </head>
   <body>
-    <header>
-      <div class="wrap">
-        <a class="brand" href="#inicio"
-          ><img src="/marca.svg" width="41" height="36" alt="" />KUROVA</a
-        ><span>Estudio de marca</span
-        ><button id="compare"><i data-lucide="columns-2"></i>Comparar</button
-        ><button class="primary" id="pack">
-          <i data-lucide="download"></i>Kit ZIP
+    <a class="skip" href="#inicio">Ir al contenido</a>
+    <aside id="rail">
+      <div class="studio">
+        <span id="stamp"></span>
+        <div>Kurova<small>Estudio de marca</small></div>
+        <button id="hide" aria-label="Cerrar menú">
+          <i data-lucide="x"></i>
         </button>
       </div>
-    </header>
-    <main id="inicio" class="wrap">
-      <h1 class="sr">Manual de marca Kurova</h1>
-      <div id="tabs" role="group" aria-label="Dirección de marca"></div>
-      <div id="hero"></div>
-      <nav>
-        <a href="#criterio">Estrategia</a><a href="#logos">Logos</a
-        ><a href="#color">Color</a><a href="#tipo">Tipografía</a
-        ><a href="#iconos">Iconos</a><a href="#producto">Producto</a
-        ><a href="#redes">Redes</a><a href="#archivos">Recursos</a>
+      <nav aria-label="Secciones del kit">
+        <small>Explorar</small>
+        <a href="#inicio"><i data-lucide="layout-grid"></i>Propuestas</a>
+        <a href="#criterio"
+          ><i data-lucide="messages-square"></i>Estrategia y voz</a
+        >
+        <small>Identidad</small>
+        <a href="#logos"><i data-lucide="shapes"></i>Logotipos</a>
+        <a href="#color"><i data-lucide="palette"></i>Color</a>
+        <a href="#tipo"><i data-lucide="type"></i>Tipografía</a>
+        <a href="#iconos"><i data-lucide="sparkles"></i>Iconografía</a>
+        <small>Aplicaciones</small>
+        <a href="#producto"><i data-lucide="smartphone"></i>Producto</a>
+        <a href="#redes"><i data-lucide="panels-top-left"></i>Redes sociales</a>
+        <a href="#archivos"><i data-lucide="folder-down"></i>Descargas</a>
       </nav>
+    </aside>
+    <div id="shade" hidden></div>
+    <header>
+      <button
+        id="menu"
+        aria-label="Abrir menú"
+        aria-controls="rail"
+        aria-expanded="false"
+      >
+        <i data-lucide="menu"></i>
+      </button>
+      <div class="crumb">
+        <a href="#inicio">Kurova</a><span>/</span
+        ><strong id="place">Propuestas</strong>
+      </div>
+      <button id="compare"><i data-lucide="columns-2"></i>Comparar</button
+      ><button class="primary" id="pack">
+        <i data-lucide="download"></i><span>Descargar kit</span><b>ZIP</b>
+      </button>
+    </header>
+    <main id="inicio" tabindex="-1">
+      <div class="heading">
+        <h1>Propuestas de marca</h1>
+        <div id="sets" role="group" aria-label="Colección">
+          <button>Identidades</button><button>Campañas</button>
+        </div>
+      </div>
+      <div id="tabs" role="group" aria-label="Propuestas"></div>
+      <div class="board">
+        <div id="hero"></div>
+        <div id="signature"></div>
+        <a href="#color" id="strip" aria-label="Ver paleta completa"></a>
+      </div>
       <section id="criterio">
         <div>
           <small>01 / Fundamentos</small>
@@ -69,25 +93,23 @@
       </section>
       <section id="logos">
         <small>02 / Identidad</small>
-        <h2>Una K en movimiento</h2>
+        <h2 id="logoTitle"></h2>
         <div class="grid" id="marks"></div>
         <p>
-          La diagonal de arranque y el brazo abierto forman una K de 54 × 44
-          unidades. Para las nuevas aplicaciones proponemos dejar 13 unidades
-          libres en cada lado. Usa el símbolo solo por debajo de 120 px de ancho
-          de firma. Evita estirar, delinear o girar la marca.
+          <span id="rule"></span> Deja libre un cuarto del ancho del símbolo a
+          cada lado. Usa el símbolo solo por debajo de 120 px de ancho de firma.
+          Evita estirar, delinear o girar la marca.
         </p>
         <div id="scale"></div>
       </section>
       <section id="color">
         <small>03 / Sistema cromático</small>
-        <h2>Azul eléctrico</h2>
+        <h2>Paleta de color</h2>
         <div id="swatches"></div>
         <p>
           Selecciona un color para copiar su HEX. El contraste indicado compara
           el texto de muestra con su fondo. Para texto normal busca al menos 4.5
-          a 1. Reserva el azul de marca sobre negro para el símbolo y los
-          elementos gráficos.
+          a 1.
         </p>
       </section>
       <section id="tipo">
@@ -95,7 +117,7 @@
         <h2>Fuerza y precisión</h2>
         <div class="grid">
           <article>
-            <small>Barlow Condensed · 800 italic</small>
+            <small id="fontname"></small>
             <h3 class="display" id="spec"></h3>
             <p>Campañas y titulares · 48–112 px · interlínea 0,94</p>
           </article>
@@ -125,8 +147,8 @@
           <h2>Entre series</h2>
           <p id="usage"></p>
           <p>
-            Ejemplo con datos ficticios. El peso, las repeticiones y el descanso
-            se leen de un vistazo.
+            Ejemplo con datos ficticios. El peso y las repeticiones se leen de
+            un vistazo.
           </p>
           <div id="pass"></div>
           <button id="record">Simular una serie</button>
@@ -166,7 +188,9 @@
     <dialog aria-label="Comparar direcciones">
       <form method="dialog">
         <h2>Comparar</h2>
-        <button>Cerrar ×</button>
+        <button aria-label="Cerrar comparación" autofocus>
+          <i data-lucide="x"></i>
+        </button>
       </form>
       <div class="grid" id="pairs"></div>
     </dialog>
