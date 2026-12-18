@@ -1,0 +1,520 @@
+@font-face {
+  font-family: Barlow;
+  src: url(/barlow.woff2);
+  font-style: italic;
+  font-weight: 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: Manrope;
+  src: url(/manrope.woff2);
+  font-weight: 200 800;
+  font-display: swap;
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h2,
+h3 {
+  margin: 0;
+}
+body {
+  font:
+    600 16px/1.55 Manrope,
+    sans-serif;
+  background: #040609;
+  color: #fafbff;
+}
+html {
+  scroll-padding-top: 86px;
+}
+.wrap {
+  width: min(92%, 1420px);
+  margin: auto;
+}
+header {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: #040609f7;
+  border-bottom: 1px solid #252b36;
+}
+header div,
+.brand,
+button,
+nav,
+form,
+#scale {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+header div {
+  height: 76px;
+}
+header span {
+  padding-left: 20px;
+  margin-left: 14px;
+  border-left: 1px solid #526070;
+  color: #c5ccdb;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+.brand {
+  font: italic 800 32px Barlow;
+}
+button,
+select,
+input {
+  background: #151923;
+  color: inherit;
+  border: 1px solid #394254;
+  border-radius: 10px;
+  padding: 12px 18px;
+  font: 700 15px Manrope;
+  min-height: 46px;
+}
+button {
+  display: inline-flex;
+  cursor: pointer;
+  justify-content: center;
+  transition: 0.18s;
+}
+button:hover,
+nav a:hover {
+  background: #27324b;
+}
+button svg {
+  width: 19px;
+  height: 19px;
+}
+button:disabled {
+  opacity: 0.65;
+}
+.primary {
+  background: #2254de;
+  border-color: transparent;
+}
+.primary:hover {
+  background: #295ffc;
+}
+#compare {
+  margin-left: auto;
+}
+#tabs,
+.grid,
+#swatches,
+#icons {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+#tabs {
+  margin: 26px auto 18px;
+}
+#tabs button {
+  justify-content: start;
+  background: #0c1019;
+  text-align: left;
+  border-color: #272e3b;
+  gap: 15px;
+  padding: 14px;
+}
+#tabs button[aria-pressed="true"],
+#tabs button:hover {
+  border-color: #477eff;
+  background: #101d3b;
+}
+#tabs b {
+  font: italic 800 26px Barlow;
+}
+#tabs span {
+  display: grid;
+  font-size: 17px;
+}
+#tabs em {
+  font: 600 12px Manrope;
+  color: #bec9e0;
+}
+#tabs svg {
+  margin-left: auto;
+  color: #79a1ff;
+}
+#hero,
+#preview {
+  overflow: hidden;
+  border-radius: 20px;
+}
+#hero svg,
+#preview svg,
+.sample svg {
+  width: 100%;
+  display: block;
+}
+nav {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding: 18px 0;
+  gap: 0;
+}
+nav a {
+  padding: 12px;
+  border-radius: 8px;
+  color: #c5ccdb;
+}
+section {
+  padding: clamp(40px, 6vw, 90px) 0;
+  border-top: 1px solid #2d3544;
+}
+#criterio,
+#producto,
+#redes,
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(16px, 4vw, 60px);
+  align-items: center;
+}
+small {
+  color: #89afff;
+  font: 700 13px Manrope;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+h2,
+.display {
+  font: italic 800 clamp(38px, 5.2vw, 84px)/0.98 Barlow;
+  text-transform: uppercase;
+  margin: 14px 0 32px;
+}
+h3 {
+  font-size: 24px;
+}
+p {
+  max-width: 74ch;
+  color: #c5ccdb;
+  margin: 12px 0 24px;
+}
+article,
+#mock,
+#preview {
+  padding: clamp(18px, 3vw, 44px);
+  background: #10141e;
+  border-radius: 16px;
+  min-height: 100%;
+}
+.grid {
+  gap: 18px;
+  align-items: stretch;
+}
+#marks {
+  grid-template-columns: repeat(3, 1fr);
+}
+#marks button {
+  height: 200px;
+  position: relative;
+}
+#marks svg {
+  width: 76%;
+  height: 70%;
+}
+#marks span {
+  position: absolute;
+  bottom: 12px;
+  font-size: 13px;
+}
+#scale {
+  gap: 22px;
+}
+#swatches {
+  grid-template-columns: repeat(5, 1fr);
+}
+#swatches button {
+  display: grid;
+  justify-content: start;
+  text-align: left;
+  align-content: end;
+  height: 180px;
+  font-variant-numeric: tabular-nums;
+}
+#icons {
+  grid-template-columns: repeat(6, 1fr);
+}
+#icons button {
+  flex-direction: column;
+  padding: 22px 4px;
+}
+#icons svg {
+  width: 28px;
+  height: 28px;
+}
+#mock,
+#preview {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at top, #1f355d, #0c1019);
+  min-height: 0;
+}
+.phone {
+  width: min(100%, 320px);
+  padding: 26px 18px;
+  border: 6px solid #303745;
+  box-shadow: 0 16px 40px #0007;
+  border-radius: 36px;
+  font-size: 14px;
+}
+.phone svg {
+  width: 110px;
+}
+.phone h3 {
+  margin: 26px 0 10px;
+}
+.phone div {
+  padding: 14px 0;
+  border-bottom: 1px solid #8992a355;
+  display: flex;
+  justify-content: space-between;
+}
+.phone b {
+  display: block;
+  margin-top: 24px;
+  border-radius: 12px;
+  text-align: center;
+  padding: 14px;
+  background: #2254de;
+  color: white;
+}
+label {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+input,
+select {
+  width: 100%;
+  min-width: 0;
+}
+#preview svg {
+  max-height: 560px;
+}
+dialog {
+  width: min(94%, 1150px);
+  background: #0c1019;
+  color: white;
+  border: 1px solid #394254;
+  border-radius: 18px;
+  padding: 24px;
+}
+dialog::backdrop {
+  background: #000c;
+}
+form {
+  justify-content: space-between;
+}
+dialog select,
+.sample {
+  margin-bottom: 14px;
+}
+output:not(:empty) {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: white;
+  color: black;
+  padding: 14px 20px;
+  border-radius: 14px;
+  z-index: 5;
+}
+main button {
+  margin-bottom: 4px;
+}
+:focus-visible {
+  outline: 3px solid #8ebbff;
+  outline-offset: 3px;
+}
+@media (max-width: 960px) {
+  #tabs,
+  #swatches {
+    grid-template-columns: 1fr 1fr;
+  }
+  #icons {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  header span,
+  #tabs b {
+    display: none;
+  }
+  #marks {
+    grid-template-columns: 1fr 1fr;
+  }
+  #marks button:last-child {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 700px) {
+  #criterio,
+  #producto,
+  #redes,
+  .grid {
+    grid-template-columns: 100%;
+  }
+  header button {
+    padding: 9px;
+    font-size: 13px;
+  }
+  header div,
+  .brand {
+    gap: 6px;
+  }
+  .brand {
+    font-size: 22px;
+  }
+  .brand img {
+    width: 29px;
+  }
+  #compare svg,
+  #tabs svg {
+    display: none;
+  }
+  #tabs,
+  #swatches,
+  #marks {
+    gap: 7px;
+  }
+  #tabs {
+    margin: 14px auto;
+  }
+  #tabs button {
+    padding: 10px;
+  }
+  #tabs span {
+    font-size: 15px;
+  }
+  #tabs em {
+    font-size: 11px;
+  }
+  #marks button {
+    height: 140px;
+    padding: 6px;
+  }
+  nav a {
+    font-size: 14px;
+    padding: 12px 6px;
+  }
+  #swatches button {
+    height: 130px;
+    padding: 10px;
+  }
+  #icons {
+    gap: 6px;
+  }
+  #icons button {
+    font-size: 12px;
+  }
+  dialog {
+    padding: 12px;
+  }
+  form {
+    position: sticky;
+    top: 0;
+    background: #0c1019;
+    z-index: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  button {
+    transition: none;
+  }
+}
+@media print {
+  * {
+    print-color-adjust: exact;
+  }
+  header,
+  nav,
+  #tabs,
+  button:not(#marks button, #icons button, #swatches button),
+  label,
+  output,
+  #archivos {
+    display: none !important;
+  }
+  section {
+    break-inside: avoid;
+    padding: 18px 0;
+  }
+  body {
+    font-size: 13px;
+  }
+  .wrap {
+    width: 100%;
+  }
+  #preview svg {
+    max-height: 340px;
+  }
+}
+.sr {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+#pass {
+  margin: 34px auto;
+  max-width: 410px;
+  transform: rotate(-5deg);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 16px 40px #0006;
+  border: 1px solid #29304a;
+}
+#pass svg {
+  display: block;
+  width: 100%;
+}
+#marks button:last-child {
+  grid-column: auto;
+}
+#marks button:last-child svg {
+  height: 48%;
+}
+@media (max-width: 400px) {
+  header button {
+    padding: 8px 7px;
+  }
+  #tabs button {
+    padding: 7px;
+  }
+  #scale {
+    gap: 12px;
+  }
+}
+#hero {
+  aspect-ratio: 1200/532;
+}
+#tabs {
+  min-height: 82px;
+}
+@media (max-width: 960px) {
+  #tabs {
+    min-height: 180px;
+  }
+}
+@media (max-width: 700px) {
+  #hero {
+    aspect-ratio: 1200/1430;
+  }
+  #tabs {
+    min-height: 154px;
+  }
+}
+@media (max-width: 400px) {
+  #tabs {
+    min-height: 139px;
+  }
+}
